@@ -1,0 +1,43 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: login-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: 253843
+      MYSQL_DATABASE: vote_db
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./login-backend
+      dockerfile: Dockerfile
+    container_name: login-backend
+    depends_on:
+      - db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/vote_db
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: 253843
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    ports:
+      - "9090:8088"  # host:container
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./cicdproject
+      dockerfile: Dockerfile
+    container_name: cicd-frontend
+    depends_on:
+      - backend
+    ports:
+      - "9090:8088"
+    restart: unless-stopped
+
+volumes:
+  db_data:

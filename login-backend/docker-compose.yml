@@ -1,0 +1,15 @@
+backend:
+  build:
+    context: ./login-backend
+    dockerfile: Dockerfile
+  container_name: login-backend
+  depends_on:
+    - db
+  environment:
+    SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/vote_db
+    SPRING_DATASOURCE_USERNAME: root
+    SPRING_DATASOURCE_PASSWORD: 253843
+    SPRING_JPA_HIBERNATE_DDL_AUTO: update
+  ports:
+    - "9090:8088"
+  restart: unless-stopped
